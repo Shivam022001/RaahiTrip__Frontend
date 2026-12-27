@@ -8,7 +8,7 @@ import Register from "../pages/Register";
 import BookingManagement from "../pages/vendor/BookingManagement";
 import VendorDashboard from "../pages/vendor/VendorDashboard";
 import RoomManagement from "../pages/vendor/RoomManagement";
-
+import Contact from "../pages/Contact";
 const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
   { path: "/register", element: <Register /> }, // 👈 yahan capital R ko small r kar diya
@@ -38,6 +38,10 @@ const router = createBrowserRouter([
    {
       path: "/vendor/rommanagement",
       element: <RoomManagement />  
+  },
+  {
+    path:"/contact",
+    element:<Contact/>
   }
 ]);
 

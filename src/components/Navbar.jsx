@@ -16,8 +16,8 @@ const navLinks = [
   { label: "Destinations", href: "#destinations", hasDropdown: true },
   { label: "Packages", href: "#packages", hasDropdown: true },
   { label: "Hotels", href: "#hotels", hasDropdown: false },
-  { label: "About", href: "#about", hasDropdown: false },
-  { label: "Contact", href: "#contact", hasDropdown: false },
+  { label: "About", href: "about", hasDropdown: false },
+  { label: "Contact", href: "/contact", hasDropdown: false },
 ];
 
 const Navbar = () => {
