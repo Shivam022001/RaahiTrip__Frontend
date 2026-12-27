@@ -42,6 +42,10 @@ const router = createBrowserRouter([
    {
       path: "/vendor/rommanagement",
       element: <RoomManagement />  
+  },
+  {
+    path:"/contact",
+    element:<Contact/>
   }
 ]);
 
