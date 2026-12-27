@@ -6,8 +6,9 @@ import HotelSearchResults from "../pages/HotelSearchResults";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import BookingManagement from "../pages/vendor/BookingManagement";
-import VendorDashboard from "../pages/vendor/VendorDashboard";
 import RoomManagement from "../pages/vendor/RoomManagement";
+import VendorDashboard from "../pages/vendor/VendorDashboard";
+import VendorRegister from "../pages/VendorRegister";
 
 const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
@@ -30,7 +31,10 @@ const router = createBrowserRouter([
       path: "/vendor/dashboard",
       element: <VendorDashboard />  
   },
-  ,
+  {
+      path: "/vendor/register",
+      element: <VendorRegister />
+  },
   {
       path: "/vendor/booking",
       element: <BookingManagement />  

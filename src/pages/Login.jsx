@@ -115,6 +115,9 @@ const Login = () => {
       setError("Invalid login response received from server.");
       return;
     }
+     const user = result.user;
+     const roles = (
+    Array.isArray(user.roles) ? user.roles  : user.role  ? [user.role]  : []).map((role) => String(role).toLowerCase());
 
     dispatch(
       setCredentials({
@@ -128,7 +131,24 @@ const Login = () => {
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    navigate("/");
+     if (roles.includes("superadmin") || roles.includes("admin")) {
+    navigate("/admin", { replace: true });
+  } 
+  else if (
+    roles.includes("propertyowner") ||
+    roles.includes("vendor")
+  ) {
+    navigate("/vendor/dashboard", { replace: true });
+  } 
+  else if (roles.includes("teacher") || roles.includes("trainer")) {
+    navigate("/teacher", { replace: true });
+  } 
+  else if (roles.includes("customer") || roles.includes("user")) {
+    navigate("/", { replace: true });
+  } 
+  else {
+    setError("Your account role is not recognized. Please contact support.");
+  }
   };
 
   /* =========================================
@@ -194,37 +214,43 @@ const Login = () => {
      GOOGLE LOGIN
   ========================================= */
 
-  const handleGoogleSuccess = async (response) => {
-    setError("");
-    setSuccess("");
+ 
+const handleGoogleSuccess = async (response) => {
+  setError("");
+  setSuccess("");
 
-    if (!response?.credential) {
-      setError("Google authentication failed. Please try again.");
+  if (!response?.credential) {
+    setError("Google authentication failed. Please try again.");
+    return;
+  }
+
+  try {
+    const result = await loginExternal({
+      provider: 1,
+      token: response.credential,
+      accountType: 1, // Customer - only for new registration flow
+    }).unwrap();
+
+    await handleSuccessfulLogin(result);
+
+  } catch (err) {
+    if (isRegistrationRequired(err)) {
+      navigate("/register", {
+        state: {
+          provider: 1,
+          googleToken: response.credential,
+          accountType: 1, // Customer
+          registrationType: "customer",
+        },
+      });
+
       return;
     }
 
-    try {
-      const result = await loginExternal({
-        provider: 1,
-        token: response.credential,
-      }).unwrap();
+    setError(getErrorMessage(err));
+  }
+};
 
-      await handleSuccessfulLogin(result);
-    } catch (err) {
-      if (isRegistrationRequired(err)) {
-        navigate("/register", {
-          state: {
-            provider: 1,
-            googleToken: response.credential,
-          },
-        });
-
-        return;
-      }
-
-      setError(getErrorMessage(err));
-    }
-  };
 
   /* =========================================
      LOGIN UI
