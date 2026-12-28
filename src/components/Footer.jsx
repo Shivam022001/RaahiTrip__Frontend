@@ -1,4 +1,3 @@
-
 import {
   Compass,
   Globe2,
@@ -23,11 +22,11 @@ import {
 const Footer = () => {
   const quickLinks = [
     { name: "Home", href: "/" },
-    { name: "Destinations", href: "#destinations" },
-    { name: "Travel Packages", href: "#packages" },
-    { name: "Hotels & Stays", href: "#hotels" },
-    { name: "About Us", href: "#about" },
-    { name: "Contact Us", href: "#contact" },
+    { name: "Destinations", href: "/#destinations" },
+    { name: "Travel Packages", href: "/#accommodation-options" },
+    { name: "Hotels & Stays", href: "/hotels" },
+    { name: "About Us", href: "/about" },
+    { name: "Contact Us", href: "/contact" },
   ];
 
   const destinations = [
@@ -190,7 +189,7 @@ const Footer = () => {
                 {destinations.slice(0, 4).map((destination) => (
                   <li key={destination}>
                     <a
-                      href="#destinations"
+                      href="/#destinations"
                       className="flex min-h-[22px] items-center text-[14px] font-medium text-blue-100/85 transition-colors duration-300 hover:text-orange-400"
                     >
                       {destination}
@@ -204,7 +203,7 @@ const Footer = () => {
                 {destinations.map((destination) => (
                   <li key={destination}>
                     <a
-                      href="#destinations"
+                      href="/#destinations"
                       className="text-[13px] text-blue-100/75 transition-colors duration-300 hover:text-orange-400"
                     >
                       {destination}
@@ -225,7 +224,7 @@ const Footer = () => {
                 {experiences.map(({ name, icon: Icon }) => (
                   <li key={name}>
                     <a
-                      href="#packages"
+                      href="/#accommodation-options"
                       className="flex min-h-[22px] items-center gap-2 text-[12px] font-medium leading-5 text-blue-100/85 transition-colors duration-300 hover:text-orange-400"
                     >
                       <Icon
@@ -252,7 +251,7 @@ const Footer = () => {
                 {experiences.map(({ name, icon: Icon }) => (
                   <li key={name}>
                     <a
-                      href="#packages"
+                      href="/#accommodation-options"
                       className="group flex items-center gap-2.5 text-[12px] text-blue-100/75 transition-colors duration-300 hover:text-orange-400"
                     >
                       <Icon
@@ -324,7 +323,7 @@ const Footer = () => {
             </div>
 
             <a
-              href="#contact"
+              href="/contact"
               className="group mt-4 inline-flex items-center gap-2 border-t border-white/10 pt-3 text-[13px] font-bold text-orange-400 transition hover:text-orange-300 md:text-[12px]"
             >
               Talk to our travel experts

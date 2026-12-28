@@ -21,12 +21,15 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAppDispatch } from "../../app/hooks";
+import { logout } from "../../features/auth/authSlice";
 import BookingManagement from "./BookingManagement";
 import CustomerManagement from "./CustomerManagement";
 import RoomManagement from "./RoomManagement";
 
 const VendorDashboard = () => {
       const navigate = useNavigate();
+      const dispatch = useAppDispatch();
 const DEMO_VENDOR = {
   email: "vendor@raahitrip.com",
   password: "Vendor@123",
@@ -69,16 +72,12 @@ const handleLogin = async (e) => {
   }
 };
   const handleLogout = () => {
-    // Authentication token clear karo
+    dispatch(logout());
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
-
-    // Agar sessionStorage mein token hai
     sessionStorage.removeItem("accessToken");
     sessionStorage.removeItem("refreshToken");
-
-    // Home page par redirect
-    navigate("/", { replace: true });
+    navigate("/login", { replace: true });
   };
 
   const [activeMenu, setActiveMenu] = useState("Dashboard");

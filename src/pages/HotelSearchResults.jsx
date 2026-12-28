@@ -1,4 +1,3 @@
-
 import {
   ArrowUpDown,
   BadgeCheck,
@@ -26,7 +25,6 @@ import {
   X
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import Navbar from "../components/Navbar";
 
 const ACCENT = "#ff5f18";
 
@@ -230,12 +228,15 @@ function CheckFilter({ label, checked, onChange }) {
   );
 }
 
-function StayCard({ item, onOpen, saved, onSave }) {
+function StayCard({ item, onOpen, saved, onSave, index = 0 }) {
   const [photo, setPhoto] = useState(0);
   const total = item.price + item.taxes;
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <article
+      className="animate-fade-up group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-xl"
+      style={{ animationDelay: `${Math.min(index * 70, 350)}ms` }}
+    >
       <div className="grid md:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)_205px]">
 
         {/* IMAGE */}
@@ -388,7 +389,7 @@ function StayCard({ item, onOpen, saved, onSave }) {
 
           <button
             onClick={() => onOpen(item)}
-            className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff922d] to-[#ff5f18] px-4 py-3 text-xs font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:shadow-orange-500/30 md:w-[180px] xl:w-full"
+            className="btn-shine mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff922d] to-[#ff5f18] px-4 py-3 text-xs font-extrabold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:shadow-orange-500/30 md:w-[180px] xl:w-full"
           >
             View rooms <ChevronRight size={16} />
           </button>
@@ -543,10 +544,6 @@ const closeBooking = () => {
 };
   return (
     <div className="min-h-screen bg-[#f4f7fc] font-[Poppins] text-slate-800">
-
-      {/* YOUR EXISTING NAVBAR */}
-      <Navbar />
-
       {/* SEARCH HERO */}
       <section className="relative overflow-visible bg-[#073b82] pb-9 pt-9 text-white">
         <div
@@ -558,20 +555,20 @@ const closeBooking = () => {
         />
 
         <div className="relative mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <div className="mb-6">
+          <div className="animate-fade-up mb-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-orange-200">
               <Sparkles size={13} /> Explore stays with RaahiTrip
             </span>
-            <h1 className="mt-4 text-2xl font-extrabold sm:text-4xl">
+            <h1 className="mt-4 text-2xl font-extrabold leading-tight sm:text-3xl md:text-4xl">
               Find your perfect stay in {activeDestination}
               <span className="text-[#ff922d]">.</span>
             </h1>
-            <p className="mt-2 text-xs text-white/70 sm:text-sm">
+            <p className="mt-2 text-xs text-white/75 sm:text-sm">
               Hotels, rooms, tents and dharamshalas — all in one place.
             </p>
           </div>
 
-          <div className="grid gap-2 rounded-2xl bg-white p-2 shadow-2xl md:grid-cols-[1.3fr_1fr_1fr_1fr_auto]">
+          <div className="animate-fade-up delay-100 grid grid-cols-1 gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_auto]">
             <div className="relative min-w-0">
               <label className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
                 <MapPin className="shrink-0 text-[#ff6b22]" size={20} />
@@ -648,13 +645,13 @@ const closeBooking = () => {
               <ChevronDown size={14} className="text-slate-400" />
             </button>
 
-            <button onClick={() => { setActiveDestination(destination.trim() || "Haridwar"); setDestinationSuggestions(false); setGuestOpen(false); clearFilters(); }} className="flex min-h-[55px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff922d] to-[#ff5f18] px-6 text-sm font-extrabold text-white transition hover:brightness-105 active:scale-[.98]">
+            <button onClick={() => { setActiveDestination(destination.trim() || "Haridwar"); setDestinationSuggestions(false); setGuestOpen(false); clearFilters(); }} className="btn-shine flex min-h-[54px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff922d] to-[#ff5f18] px-6 text-sm font-extrabold text-white transition hover:brightness-105 active:scale-[.98] sm:col-span-2 lg:col-span-1">
               <Search size={18} /> Search
             </button>
           </div>
 
           {guestOpen && (
-            <div className="absolute right-4 top-full z-30 mt-2 w-[270px] rounded-2xl bg-white p-5 text-slate-800 shadow-2xl">
+            <div className="animate-scale-in absolute left-4 right-4 top-full z-40 mt-2 rounded-2xl border border-slate-100 bg-white p-5 text-slate-800 shadow-2xl sm:left-auto sm:right-6 sm:w-[280px] lg:right-8">
               {[
                 { label: "Adults", value: adults, setter: setAdults },
                 { label: "Rooms", value: rooms, setter: setRooms }
@@ -700,7 +697,7 @@ const closeBooking = () => {
         </div>
 
         {/* CATEGORY TABS */}
-        <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
+        <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-2">
           {categories.map(({ name, icon: Icon }) => (
             <button
               key={name}
@@ -806,15 +803,16 @@ const closeBooking = () => {
             </div>
 
             <div className="space-y-4">
-              {filtered.map((item) => (
+              {filtered.map((item, idx) => (
                 <StayCard
                   key={item.id}
                   item={item}
-               onOpen={(item) => {
-  setSelectedStay(item);
-  setBookingStep(1);
-  setBookingSuccess(false);
-}}
+                  index={idx}
+                  onOpen={(item) => {
+                    setSelectedStay(item);
+                    setBookingStep(1);
+                    setBookingSuccess(false);
+                  }}
                   saved={saved.includes(item.id)}
                   onSave={(id) => setSaved((old) => old.includes(id) ? old.filter((x) => x !== id) : [...old, id])}
                 />
@@ -884,7 +882,7 @@ const closeBooking = () => {
         </div>
 
         {!bookingSuccess && (
-          <div className="mt-5 grid grid-cols-3 gap-2">
+      <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-5">
             {["Stay details", "Guest details", "Payment"].map(
               (step, index) => {
                 const number = index + 1;
@@ -893,25 +891,26 @@ const closeBooking = () => {
 
                 return (
                   <div key={step}>
-                    <div className="mb-2 flex items-center gap-2">
+                    <div className="mb-2 flex items-center gap-1.5 sm:gap-2">
                       <span
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                        className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold sm:h-7 sm:w-7 sm:text-xs ${
                           active || completed
                             ? "bg-[#073b82] text-white"
                             : "bg-slate-100 text-slate-400"
                         }`}
                       >
-                        {completed ? <Check size={14} /> : number}
+                        {completed ? <Check size={13} /> : number}
                       </span>
 
                       <span
-                        className={`text-[10px] font-bold sm:text-xs ${
+                        className={`truncate text-[10px] font-bold sm:text-xs ${
                           active
                             ? "text-[#073b82]"
                             : "text-slate-400"
                         }`}
                       >
-                        {step}
+                        <span className="hidden min-[400px]:inline">{step}</span>
+                        <span className="min-[400px]:hidden">{step.split(" ")[0]}</span>
                       </span>
                     </div>
 

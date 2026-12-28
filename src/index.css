@@ -11,3 +11,198 @@
   --font-noto-serif: "Noto Serif", serif;
   --font-asap-sharp: "Asap Sharp", sans-serif;
 }
+
+/* 4. Global responsive safety & smooth scrolling */
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-poppins);
+  overflow-x: clip;
+  min-width: 320px;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+/* 5. Reusable premium animations */
+@keyframes raahiFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes raahiFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes raahiScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes raahiFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes raahiShineSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@keyframes raahiGlowPulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 25px -8px rgba(255, 95, 24, 0.35);
+  }
+  50% {
+    box-shadow: 0 16px 34px -8px rgba(255, 95, 24, 0.55);
+  }
+}
+
+.animate-fade-up {
+  animation: raahiFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: raahiFadeIn 0.6s ease-out both;
+}
+
+.animate-scale-in {
+  animation: raahiScaleIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: raahiFloatSlow 4.5s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: raahiGlowPulse 3.2s ease-in-out infinite;
+}
+
+/* Stagger helpers */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+
+/* Scroll-triggered reveal transitions */
+.raahi-reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.raahi-reveal-up {
+  transform: translate3d(0, 28px, 0);
+}
+
+.raahi-reveal-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+.raahi-reveal-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+.raahi-reveal-zoom {
+  transform: scale(0.94);
+}
+
+.raahi-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Glossy hover sweep for CTA buttons */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.32),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-shine:hover::after {
+  animation: raahiShineSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hide scrollbars cleanly where needed */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-scale-in,
+  .animate-float-slow,
+  .animate-glow-pulse,
+  .btn-shine:hover::after {
+    animation: none !important;
+  }
+
+  .raahi-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

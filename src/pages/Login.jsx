@@ -1,13 +1,12 @@
 import { GoogleLogin } from "@react-oauth/google";
-
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Compass,
   Eye,
   EyeOff,
-  Globe2,
   Headphones,
   LoaderCircle,
   LockKeyhole,
@@ -15,19 +14,20 @@ import {
   Plane,
   ShieldCheck,
   Sparkles,
-  Wallet
+  Wallet,
 } from "lucide-react";
-
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 
+import Footer from "../components/Footer";
+import Navbar from "../components/Navbar";
 import {
   useLoginExternalMutation,
   useLoginMutation,
 } from "../features/auth/authApi";
-
 import { setCredentials } from "../features/auth/authSlice";
+import "./style/auth-animations.css";
 
 /* =========================================
    ERROR HANDLING
@@ -83,6 +83,29 @@ const isRegistrationRequired = (error) => {
   );
 };
 
+const BENEFITS = [
+  {
+    icon: Compass,
+    title: "Discover Amazing Destinations",
+    text: "Explore sacred cities, mountains & scenic stays across India.",
+  },
+  {
+    icon: Wallet,
+    title: "Easy & Smart Booking",
+    text: "Compare hotels, rooms, tents & dharamshalas in one place.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Safe & Secure Experience",
+    text: "Reliable booking experience with verified stay options.",
+  },
+  {
+    icon: Headphones,
+    title: "Hassle-Free Travel Support",
+    text: "Quick assistance whenever you need help planning your stay.",
+  },
+];
+
 /* =========================================
    LOGIN COMPONENT
 ========================================= */
@@ -100,7 +123,6 @@ const Login = () => {
   const [success, setSuccess] = useState("");
 
   const [login, { isLoading: emailLoading }] = useLoginMutation();
-
   const [loginExternal, { isLoading: googleLoading }] =
     useLoginExternalMutation();
 
@@ -116,6 +138,11 @@ const Login = () => {
       return;
     }
 
+    const user = result.user;
+    const roles = (
+      Array.isArray(user.roles) ? user.roles : user.role ? [user.role] : []
+    ).map((role) => String(role).toLowerCase());
+
     dispatch(
       setCredentials({
         user: result.user,
@@ -128,7 +155,20 @@ const Login = () => {
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    navigate("/");
+    if (roles.includes("superadmin") || roles.includes("admin")) {
+      navigate("/admin", { replace: true });
+    } else if (
+      roles.includes("propertyowner") ||
+      roles.includes("vendor")
+    ) {
+      navigate("/vendor/dashboard", { replace: true });
+    } else if (roles.includes("teacher") || roles.includes("trainer")) {
+      navigate("/teacher", { replace: true });
+    } else if (roles.includes("customer") || roles.includes("user")) {
+      navigate("/customer/dashboard", { replace: true });
+    } else {
+      setError("Your account role is not recognized. Please contact support.");
+    }
   };
 
   /* =========================================
@@ -178,6 +218,38 @@ const Login = () => {
       return;
     }
 
+    const DEMO_CUSTOMER = {
+      email: "customer@raahitrip.com",
+      password: "Customer@123",
+    };
+
+    if (
+      normalizedEmail === DEMO_CUSTOMER.email &&
+      password === DEMO_CUSTOMER.password
+    ) {
+      dispatch(
+        setCredentials({
+          user: {
+            id: "demo-customer-001",
+            name: "Rahul Sharma",
+            firstName: "Rahul",
+            lastName: "Sharma",
+            email: DEMO_CUSTOMER.email,
+            role: "Customer",
+            roles: ["Customer"],
+          },
+          token: "demo-customer-access-token",
+        })
+      );
+
+      setSuccess("Welcome back! Opening your dashboard...");
+
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
+      navigate("/customer/dashboard");
+      return;
+    }
+
     try {
       const result = await login({
         email: normalizedEmail,
@@ -207,6 +279,7 @@ const Login = () => {
       const result = await loginExternal({
         provider: 1,
         token: response.credential,
+        accountType: 1,
       }).unwrap();
 
       await handleSuccessfulLogin(result);
@@ -216,9 +289,10 @@ const Login = () => {
           state: {
             provider: 1,
             googleToken: response.credential,
+            accountType: 1,
+            registrationType: "customer",
           },
         });
-
         return;
       }
 
@@ -231,100 +305,73 @@ const Login = () => {
   ========================================= */
 
   return (
-    <main className="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-[#F4F6FA] p-2 sm:p-3 lg:p-4">
+    <div className="flex min-h-screen flex-col bg-[#f4f7fc]">
+      <Navbar />
+      <main className="raahi-auth-page flex flex-1 w-full items-center justify-center overflow-x-clip px-3 pb-12 pt-[116px] font-[Poppins] sm:px-5 sm:pb-14 sm:pt-[124px] lg:px-8">
+      {/* Soft brand glows */}
+      <div className="pointer-events-none fixed -left-28 -top-28 h-80 w-80 rounded-full bg-[#ff922d]/15 blur-[100px]" />
+      <div className="pointer-events-none fixed -bottom-28 -right-28 h-96 w-96 rounded-full bg-[#073b82]/12 blur-[110px]" />
 
-      {/* BACKGROUND DECORATIONS */}
-
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#FD8502]/10 blur-[100px]" />
-
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-[#061F48]/10 blur-[100px]" />
-
-      {/* MAIN CARD */}
-
-      <section className="relative z-10 mx-auto grid h-[90dvh] w-full max-w-[1250px] grid-cols-1 overflow-hidden rounded-[22px] border border-white bg-white shadow-[0_25px_90px_-25px_rgba(6,31,72,0.20)] sm:rounded-[28px] lg:grid-cols-[1.05fr_0.95fr]">
-
-        {/* =====================================
-            LEFT SIDE - LOGIN FORM
-        ===================================== */}
-
-        <div className="flex h-full min-h-0 flex-col justify-between overflow-hidden bg-white px-5 py-4 sm:px-8 sm:py-5 lg:px-9 lg:py-5 xl:px-12">
-
-          {/* TOP NAVIGATION */}
-
-          <div className="flex shrink-0 items-center justify-between gap-2">
-
+      {/* Main Split Card */}
+      <section className="raahi-auth-shell relative z-10 mx-auto grid w-full max-w-[1160px] grid-cols-1 overflow-hidden rounded-[24px] bg-white sm:rounded-[28px] lg:min-h-[650px] lg:grid-cols-[1.05fr_0.95fr]">
+        {/* ================= LEFT SIDE: FORM ================= */}
+        <div className="flex flex-col justify-between bg-white px-5 py-5 sm:px-8 sm:py-7 lg:px-10 xl:px-12">
+          {/* Top Bar */}
+          <div className="flex items-center justify-between gap-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#7F8DA2] transition hover:text-[#FD8502]"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-[#073b82] transition hover:border-orange-200 hover:bg-orange-50 hover:text-[#ff5f18]"
             >
-              <ArrowRight size={15} className="rotate-180" />
+              <ArrowLeft
+                size={14}
+                className="transition-transform group-hover:-translate-x-0.5"
+              />
               Back to Home
             </Link>
 
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#8995A8]">
-              <ShieldCheck size={15} className="text-[#FD8502]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1.5 text-[11px] font-bold text-[#ff5f18]">
+              <ShieldCheck size={14} />
               Secure Login
-            </div>
-
+            </span>
           </div>
 
-          {/* LOGIN CONTENT */}
+          {/* Form Body */}
+          <div className="raahi-auth-form-inner mx-auto my-6 w-full max-w-[440px]">
+            {/* Brand Logo */}
+            <Link to="/" className="mb-4 inline-flex items-center">
+              <img
+                src="/RaahiTrip_Full_logo.png"
+                alt="RaahiTrip"
+                className="h-12 w-auto object-contain sm:h-14"
+              />
+            </Link>
 
-          <div className="flex min-h-0 flex-1 flex-col justify-center py-2">
-
-            {/* LOGO */}
-
-            <div className="mb-3 shrink-0">
-
-              <Link to="/" className="inline-flex">
-
-                <img
-                  src="/RaahiTrip_Full_logo.png"
-                  alt="RaahiTrip"
-                  className="w-[190px] object-contain sm:w-[210px]"
-                />
-
-              </Link>
-
-            </div>
-
-            {/* HEADING */}
-
-            <div className="mb-4 shrink-0">
-
-              <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF1E2] text-[#FD8502]">
-                <LockKeyhole size={19} />
-              </div>
-
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#061F48] sm:text-[30px]">
-                Welcome Back
-                <span className="text-[#FD8502]">.</span>
+            {/* Heading */}
+            <div className="mb-5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#073b82] sm:text-[32px]">
+                Welcome Back<span className="text-[#ff5f18]">.</span>
               </h1>
-
-              <p className="mt-1 text-xs leading-5 text-[#8995A8] sm:text-sm">
-                Sign in to continue your journey with RaahiTrip.
+              <p className="mt-1.5 text-xs leading-5 text-slate-500 sm:text-sm">
+                Sign in to manage your bookings and continue your journey with
+                RaahiTrip.
               </p>
-
             </div>
 
-            {/* ERROR MESSAGE */}
-
+            {/* Alerts */}
             {error && (
               <div
                 role="alert"
-                className="mb-3 flex items-start gap-2 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-xs text-red-600"
+                className="raahi-auth-alert mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
               >
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* SUCCESS MESSAGE */}
-
             {success && (
               <div
                 role="status"
-                className="mb-3 flex items-start gap-2 rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs text-emerald-700"
+                className="raahi-auth-alert mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800"
               >
                 <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
                 <div>
@@ -334,28 +381,20 @@ const Login = () => {
               </div>
             )}
 
-            {/* LOGIN FORM */}
-
-            <form onSubmit={handleEmailLogin} className="shrink-0 space-y-3">
-
-              {/* EMAIL */}
-
+            {/* Email + Password Form */}
+            <form onSubmit={handleEmailLogin} className="raahi-auth-step space-y-3.5">
               <div>
-
                 <label
                   htmlFor="signin-email"
-                  className="mb-1.5 block text-xs font-bold text-[#243C60] sm:text-sm"
+                  className="mb-1.5 block text-xs font-bold text-[#073b82]"
                 >
                   Email Address
                 </label>
-
                 <div className="group relative">
-
                   <Mail
                     size={18}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9AA7BA] transition-colors group-focus-within:text-[#FD8502]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-[#ff5f18]"
                   />
-
                   <input
                     id="signin-email"
                     type="email"
@@ -368,42 +407,31 @@ const Login = () => {
                     autoComplete="email"
                     required
                     disabled={isLoading || !!success}
-                    className="h-[45px] w-full rounded-xl border border-[#E1E7EF] bg-[#F8FAFD] pl-11 pr-4 text-sm text-[#061F48] outline-none transition-all placeholder:text-[#A7B1C1] focus:border-[#FD8502] focus:bg-white focus:ring-4 focus:ring-[#FD8502]/10 disabled:opacity-60"
+                    className="h-[46px] w-full rounded-xl border border-slate-200 bg-[#f8fafc] pl-11 pr-4 text-sm text-[#073b82] outline-none transition placeholder:text-slate-400 focus:border-[#ff5f18] focus:bg-white focus:ring-4 focus:ring-orange-500/12 disabled:opacity-60"
                   />
-
                 </div>
-
               </div>
 
-              {/* PASSWORD */}
-
               <div>
-
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-
                   <label
                     htmlFor="signin-password"
-                    className="text-xs font-bold text-[#243C60] sm:text-sm"
+                    className="text-xs font-bold text-[#073b82]"
                   >
                     Password
                   </label>
-
                   <Link
                     to="/forgot-password"
-                    className="text-[11px] font-bold text-[#FD8502] transition-colors hover:text-[#061F48] hover:underline sm:text-xs"
+                    className="text-xs font-bold text-[#ff5f18] transition hover:text-[#073b82] hover:underline"
                   >
                     Forgot Password?
                   </Link>
-
                 </div>
-
                 <div className="group relative">
-
                   <LockKeyhole
                     size={18}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9AA7BA] transition-colors group-focus-within:text-[#FD8502]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-[#ff5f18]"
                   />
-
                   <input
                     id="signin-password"
                     type={showPassword ? "text" : "password"}
@@ -416,398 +444,230 @@ const Login = () => {
                     autoComplete="current-password"
                     required
                     disabled={isLoading || !!success}
-                    className="h-[45px] w-full rounded-xl border border-[#E1E7EF] bg-[#F8FAFD] pl-11 pr-11 text-sm text-[#061F48] outline-none transition-all placeholder:text-[#A7B1C1] focus:border-[#FD8502] focus:bg-white focus:ring-4 focus:ring-[#FD8502]/10 disabled:opacity-60"
+                    className="h-[46px] w-full rounded-xl border border-slate-200 bg-[#f8fafc] pl-11 pr-11 text-sm text-[#073b82] outline-none transition placeholder:text-slate-400 focus:border-[#ff5f18] focus:bg-white focus:ring-4 focus:ring-orange-500/12 disabled:opacity-60"
                   />
-
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     disabled={isLoading}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#9AA7BA] transition hover:text-[#FD8502]"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-[#ff5f18]"
                   >
-                    {showPassword ? (
-                      <EyeOff size={18} />
-                    ) : (
-                      <Eye size={18} />
-                    )}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
-
                 </div>
-
               </div>
 
-              {/* REMEMBER ME */}
-
               <div className="flex items-center justify-between gap-2 pt-0.5">
-
                 <label
                   htmlFor="remember"
-                  className="flex cursor-pointer items-center gap-2 text-[11px] font-medium text-[#75839A] sm:text-xs"
+                  className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-500"
                 >
-
                   <input
                     type="checkbox"
                     id="remember"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-[#D7DFE9] accent-[#FD8502]"
+                    className="h-4 w-4 rounded border-slate-300 accent-[#ff5f18]"
                   />
-
                   Remember me
-
                 </label>
 
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#75839A] sm:text-xs">
-                  <ShieldCheck size={14} className="text-[#FD8502]" />
-                  Secure Access
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                  <Sparkles size={13} className="text-[#ff922d]" />
+                  Safe & Encrypted
                 </span>
-
               </div>
-
-              {/* SIGN IN BUTTON */}
 
               <button
                 type="submit"
                 disabled={isLoading || !!success}
-                className="group relative flex h-[47px] w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-[#FD8502] px-5 text-sm font-bold text-white shadow-lg shadow-[#FD8502]/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#E87500] hover:shadow-xl active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
+                className="btn-shine group flex h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff922d] to-[#ff5f18] px-5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(255,95,24,0.45)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,95,24,0.55)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
               >
-
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                <span className="relative flex items-center gap-2">
-
-                  {emailLoading ? (
-                    <>
-                      <LoaderCircle size={18} className="animate-spin" />
-                      Verifying Details...
-                    </>
-                  ) : success ? (
-                    <>
-                      <CheckCircle2 size={18} />
-                      Login Successful
-                    </>
-                  ) : (
-                    <>
-                      Sign In
-                      <ArrowRight
-                        size={18}
-                        className="transition-transform group-hover:translate-x-1"
-                      />
-                    </>
-                  )}
-
-                </span>
-
+                {emailLoading ? (
+                  <>
+                    <LoaderCircle size={18} className="animate-spin" />
+                    Verifying Details...
+                  </>
+                ) : success ? (
+                  <>
+                    <CheckCircle2 size={18} />
+                    Login Successful
+                  </>
+                ) : (
+                  <>
+                    Sign In
+                    <ArrowRight
+                      size={18}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </>
+                )}
               </button>
-
             </form>
 
-            {/* DIVIDER */}
-
-            <div className="my-3 flex shrink-0 items-center gap-3">
-
-              <span className="h-px flex-1 bg-[#E9EDF3]" />
-
-              <span className="whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.16em] text-[#A0AABC]">
+            {/* Divider */}
+            <div className="my-4 flex items-center gap-3">
+              <span className="h-px flex-1 bg-slate-200" />
+              <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
                 Or continue with
               </span>
-
-              <span className="h-px flex-1 bg-[#E9EDF3]" />
-
+              <span className="h-px flex-1 bg-slate-200" />
             </div>
 
-            {/* GOOGLE LOGIN */}
-
+            {/* Google Login */}
             <div
-              className={`group relative flex h-[48px] w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#DCE3ED] bg-white px-2 shadow-sm transition-all duration-300 ${
+              className={`flex min-h-[46px] w-full items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white px-3 shadow-xs transition ${
                 isLoading
-                  ? "pointer-events-none opacity-50"
-                  : "hover:border-[#FD8502] hover:bg-[#FFFAF4] hover:shadow-md"
+                  ? "pointer-events-none opacity-60"
+                  : "hover:border-orange-300 hover:bg-orange-50/30"
               }`}
             >
-
               {googleLoading ? (
-
-                <div className="flex items-center gap-2 text-xs font-semibold text-[#344A6B]">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#073b82]">
                   <LoaderCircle
                     size={18}
-                    className="animate-spin text-[#FD8502]"
+                    className="animate-spin text-[#ff5f18]"
                   />
                   Connecting with Google...
                 </div>
-
               ) : (
-
-                <div className="flex w-full items-center justify-center">
-
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={() =>
-                      setError("Google authentication failed. Please try again.")
-                    }
-                    theme="outline"
-                    size="large"
-                    text="continue_with"
-                    shape="rectangular"
-                    width="100%"
-                    useOneTap={false}
-                    logo_alignment="center"
-                  />
-
-                </div>
-
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() =>
+                    setError("Google authentication failed. Please try again.")
+                  }
+                  theme="outline"
+                  size="large"
+                  text="continue_with"
+                  shape="pill"
+                  width="320"
+                  useOneTap={false}
+                  logo_alignment="center"
+                />
               )}
-
             </div>
 
-            {/* REGISTER */}
-
-            <div className="mt-3 shrink-0 border-t border-[#EDF0F5] pt-3 text-center">
-
-              <p className="text-xs text-[#8290A5] sm:text-sm">
-
-                Don't have an account?{" "}
-
+            {/* Register CTA */}
+            <div className="mt-5 border-t border-slate-100 pt-4 text-center">
+              <p className="text-xs text-slate-500 sm:text-sm">
+                Don&apos;t have an account?{" "}
                 <Link
                   to="/register"
-                  className="font-extrabold text-[#FD8502] transition-colors hover:text-[#061F48] hover:underline"
+                  className="font-extrabold text-[#ff5f18] transition hover:text-[#073b82] hover:underline"
                 >
                   Create Account
                 </Link>
-
               </p>
-
+              <p className="mt-1.5 text-[11px] text-slate-400">
+                Hotel owner?{" "}
+                <Link
+                  to="/vendor/register"
+                  className="font-bold text-[#073b82] transition hover:text-[#ff5f18] hover:underline"
+                >
+                  Register as Partner
+                </Link>
+              </p>
             </div>
-
           </div>
 
-          {/* LEFT FOOTER */}
-
-          <div className="shrink-0 pt-1 text-center">
-
-            <p className="text-[9px] font-medium text-[#98A3B4] sm:text-[10px]">
-              © {new Date().getFullYear()} RaahiTrip. All rights reserved.
-            </p>
-
-            {/* <div className="mt-1 flex items-center justify-center gap-1.5 text-[9px] text-[#A4AEBD]">
-              <ShieldCheck size={11} className="text-[#FD8502]" />
-              Your journey. Your privacy. Your security.
-            </div> */}
-
-          </div>
-
+          {/* Left Footer */}
+          <p className="text-center text-[10px] font-medium text-slate-400 sm:text-[11px]">
+            © {new Date().getFullYear()} RaahiTrip. All rights reserved.
+          </p>
         </div>
 
-        {/* =====================================
-            RIGHT SIDE - RAHAITRIP BENEFITS
-        ===================================== */}
+        {/* ================= RIGHT SIDE: BRAND PANEL ================= */}
+        <aside className="raahi-auth-visual relative hidden flex-col justify-between overflow-hidden p-8 text-white lg:flex xl:p-10">
+          {/* Scenic background image with brand navy overlay */}
+          <img
+            src="/navbanner.jpeg"
+            alt=""
+            aria-hidden="true"
+            className="raahi-auth-visual-img pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-25"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#073b82]/95 via-[#05295d]/90 to-[#031d42]/95" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#ff922d]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-blue-400/15 blur-3xl" />
 
-        <div className="relative hidden h-full min-h-0 flex-col justify-between overflow-hidden bg-[#061F48] px-7 py-6 text-white lg:flex xl:px-10 xl:py-7">
-
-          {/* BACKGROUND DECORATION */}
-
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,rgba(253,133,2,0.22),transparent_35%),radial-gradient(circle_at_0%_100%,rgba(255,255,255,0.08),transparent_35%)]" />
-
-          <div className="pointer-events-none absolute -right-24 top-1/4 h-72 w-72 rounded-full border border-white/10" />
-
-          <div className="pointer-events-none absolute -right-12 top-1/4 h-52 w-52 rounded-full border border-white/10" />
-
-          <div className="pointer-events-none absolute right-10 top-1/4 h-32 w-32 rounded-full border border-white/10" />
-
-          {/* BRAND TOP */}
-
-          <div className="relative z-10 flex shrink-0 items-center justify-between gap-3">
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[10px] font-bold tracking-wider text-white/85">
-              <Sparkles size={14} className="text-[#FD8502]" />
-              {/* TRAVEL WITH RAHAITRIP */}
-            </div>
-
-            <Globe2 size={23} className="text-[#FFB45F]" />
-
+          {/* Top badge */}
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold tracking-wider text-orange-200 backdrop-blur-md">
+              <Sparkles size={13} className="text-[#ffad2d]" />
+              HARIDWAR KUMBH 2027
+            </span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff922d] to-[#ff5f18] shadow-lg shadow-orange-500/30">
+              <Plane size={20} className="-rotate-12" />
+            </span>
           </div>
 
-          {/* MAIN BENEFITS CONTENT */}
-
-          <div className="relative z-10 my-3 flex min-h-0 flex-1 flex-col justify-center">
-
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFB45F]">
-              {/* YOUR JOURNEY STARTS HERE */}
-            </p>
-
-            <h2 className="max-w-[460px] text-3xl font-extrabold leading-[1.15] tracking-tight xl:text-[42px]">
-
+          {/* Middle content */}
+          <div className="relative z-10 my-6">
+            <h2 className="text-3xl font-extrabold leading-[1.15] tracking-tight xl:text-[40px]">
               Travel More.
               <br />
-
-              Discover
-              <span className="ml-2 text-[#FD8502]">
-                Better.
-              </span>
-
+              Discover <span className="text-[#ffad2d]">Better.</span>
             </h2>
-
-            <p className="mt-3 max-w-[400px] text-xs leading-6 text-blue-100/75 xl:text-sm">
-              Discover amazing destinations, find beautiful stays and
-              make every trip memorable with RaahiTrip.
+            <p className="mt-3 max-w-sm text-xs leading-6 text-blue-100/80 xl:text-sm">
+              Discover amazing destinations, comfortable stays, tents and
+              dharamshalas with RaahiTrip.
             </p>
 
-            {/* BENEFITS */}
-
-            <div className="mt-5">
-
-              <h3 className="mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">
-                Why choose RaahiTrip?
-              </h3>
-
-              <div className="space-y-2.5">
-
-                {/* BENEFIT 1 */}
-
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-3 transition duration-300 hover:border-[#FD8502]/50 hover:bg-white/[0.11]">
-
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FD8502] text-white">
-                    <Compass size={18} />
-                  </div>
-
-                  <div>
-                    <h4 className="text-xs font-bold text-white xl:text-sm">
-                      Discover Amazing Destinations
-                    </h4>
-                    <p className="mt-0.5 text-[10px] text-blue-100/65 xl:text-xs">
-                      Explore beautiful places and new experiences.
+            <div className="mt-6 space-y-2.5">
+              {BENEFITS.map(({ icon: Icon, title, text }) => (
+                <div
+                  key={title}
+                  className="flex items-center gap-3.5 rounded-2xl border border-white/12 bg-white/[0.08] p-3 backdrop-blur-md transition duration-300 hover:border-[#ffad2d]/45 hover:bg-white/[0.13]"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff922d] to-[#ff5f18] text-white shadow-md">
+                    <Icon size={18} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-bold text-white xl:text-sm">
+                      {title}
+                    </h3>
+                    <p className="mt-0.5 text-[11px] leading-snug text-blue-100/70">
+                      {text}
                     </p>
                   </div>
-
                 </div>
-
-                {/* BENEFIT 2 */}
-
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-3 transition duration-300 hover:border-[#FD8502]/50 hover:bg-white/[0.11]">
-
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#FFB45F]">
-                    <Wallet size={18} />
-                  </div>
-
-                  <div>
-                    <h4 className="text-xs font-bold text-white xl:text-sm">
-                      Easy & Smart Booking
-                    </h4>
-                    <p className="mt-0.5 text-[10px] text-blue-100/65 xl:text-xs">
-                      Find travel options in one convenient place.
-                    </p>
-                  </div>
-
-                </div>
-
-                {/* BENEFIT 3 */}
-
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-3 transition duration-300 hover:border-[#FD8502]/50 hover:bg-white/[0.11]">
-
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#FFB45F]">
-                    <ShieldCheck size={18} />
-                  </div>
-
-                  <div>
-                    <h4 className="text-xs font-bold text-white xl:text-sm">
-                      Safe & Secure Experience
-                    </h4>
-                    <p className="mt-0.5 text-[10px] text-blue-100/65 xl:text-xs">
-                      Enjoy a secure and reliable travel experience.
-                    </p>
-                  </div>
-
-                </div>
-
-                {/* BENEFIT 4 */}
-
-                <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-3 transition duration-300 hover:border-[#FD8502]/50 hover:bg-white/[0.11]">
-
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#FFB45F]">
-                    <Headphones size={18} />
-                  </div>
-
-                  <div>
-                    <h4 className="text-xs font-bold text-white xl:text-sm">
-                      Hassle-Free Travel Planning
-                    </h4>
-                    <p className="mt-0.5 text-[10px] text-blue-100/65 xl:text-xs">
-                      Enjoy a simple and convenient travel experience.
-                    </p>
-                  </div>
-
-                </div>
-
-              </div>
-
+              ))}
             </div>
-
-            {/* TRAVEL HIGHLIGHT */}
-
-            <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#FD8502]/25 bg-[#FD8502]/10 p-3">
-
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FD8502] text-white">
-                <Plane size={19} />
-              </div>
-
-              <div>
-                <p className="text-xs font-bold text-white xl:text-sm">
-                  Make memories, not just plans.
-                </p>
-                <p className="mt-0.5 text-[10px] text-blue-100/65 xl:text-xs">
-                  Explore. Experience. Enjoy.
-                </p>
-              </div>
-
-            </div>
-
           </div>
 
-          {/* RIGHT FOOTER */}
-
-          <div className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-t border-white/10 pt-3 text-[10px] text-blue-100/50 sm:text-xs">
-
-           
+          {/* Bottom tag */}
+          <div className="relative z-10 flex items-center justify-between border-t border-white/12 pt-4 text-[11px] font-medium text-blue-100/70">
+            <span>Travel • Stay • Explore</span>
+            <span className="font-bold text-[#ffad2d]">RaahiTrip</span>
           </div>
-
-        </div>
-
+        </aside>
       </section>
 
-      {/* =====================================
-          LOADING OVERLAY
-      ===================================== */}
-
+      {/* Loading Overlay */}
       {isLoading && (
-
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#061F48]/25 px-5 py-6 backdrop-blur-md">
-
-          <div className="w-full max-w-[300px] rounded-[25px] border border-white bg-white p-7 text-center shadow-2xl">
-
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#061F48] text-[#FD8502]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#073b82]/25 px-5 py-6 backdrop-blur-md">
+          <div className="animate-scale-in w-full max-w-[300px] rounded-[24px] border border-white bg-white p-7 text-center shadow-2xl">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#073b82] text-[#ffad2d]">
               <LoaderCircle size={30} className="animate-spin" />
             </div>
 
-            <h3 className="text-lg font-extrabold text-[#061F48]">
+            <h3 className="text-lg font-extrabold text-[#073b82]">
               {googleLoading ? "Connecting to Google" : "Verifying Login"}
             </h3>
 
-            <p className="mt-2 text-xs leading-6 text-[#8491A5]">
+            <p className="mt-2 text-xs leading-6 text-slate-500">
               Please wait while we securely verify your account.
             </p>
 
-            <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-[#E9EDF3]">
-              <div className="h-full w-1/3 animate-[loadingProgress_1.5s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-[#061F48] via-[#17477F] to-[#FD8502]" />
+            <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="raahi-auth-progress h-full rounded-full bg-gradient-to-r from-[#073b82] via-[#0876dd] to-[#ff5f18]" />
             </div>
-
           </div>
-
         </div>
-
       )}
-
     </main>
+      <Footer />
+    </div>
   );
 };
 

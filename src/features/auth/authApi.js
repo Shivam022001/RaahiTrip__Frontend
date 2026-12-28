@@ -45,7 +45,7 @@ export const authApi = createApi({
         body: data,
       }),
     }),
-
+// NORMAL CUSTOMER REGISTRATION
     completeRegistration: builder.mutation({
       query: (data) => ({
         url: "/Auth/register/complete",
@@ -54,7 +54,15 @@ export const authApi = createApi({
       }),
       invalidatesTags: ["User"],
     }),
-
+// VENDOR / PROPERTY OWNER REGISTRATION
+completePropertyOwner: builder.mutation({
+  query: (data) => ({
+    url: "/Auth/register/property-owner/complete",
+    method: "POST",
+    body: data,
+  }),
+  invalidatesTags: ["User"],
+}),
     // GOOGLE REGISTRATION
     startExternalRegistration: builder.mutation({
       query: (data) => ({
@@ -101,7 +109,7 @@ export const {
   useStartEmailRegistrationMutation,
   useVerifyOtpMutation,
   useCompleteRegistrationMutation,
-
+useCompletePropertyOwnerMutation,
   useStartExternalRegistrationMutation,
   useLoginExternalMutation,
 
