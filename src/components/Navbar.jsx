@@ -9,20 +9,28 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-
-const navLinks = [
-  { label: "Destinations", href: "/#destinations", hasDropdown: true },
-  { label: "Packages", href: "/#accommodation-options", hasDropdown: true },
-  { label: "Hotels", href: "/hotels", hasDropdown: false },
-  { label: "About", href: "/about", hasDropdown: false },
-  { label: "Contact", href: "/contact", hasDropdown: false },
-];
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  DestinationsMegaMenu,
+  NAV_ITEMS,
+  PackagesMegaMenu,
+} from "./NavMegaMenus";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  const closeTimerRef = useRef(null);
   const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const isActive = (href) => {
     if (href === "/") return pathname === "/" && !hash;
@@ -31,8 +39,59 @@ const Navbar = () => {
     return pathname === href;
   };
 
+  const handleMenuEnter = (key) => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setOpenDropdown(key);
+  };
+
+  const handleMenuLeave = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => setOpenDropdown(null), 160);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    setOpenDropdown(null);
+  }, [pathname, hash]);
+
+  const handleSelectDestination = (name) => {
+    setOpenDropdown(null);
+    setMobileOpen(false);
+    navigate(`/hotels?destination=${encodeURIComponent(name)}`);
+  };
+
+  const handleExploreDestinations = () => {
+    setOpenDropdown(null);
+    setMobileOpen(false);
+    const el = document.getElementById("destinations");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    else navigate("/#destinations");
+  };
+
+  const handleExplorePackages = () => {
+    setOpenDropdown(null);
+    setMobileOpen(false);
+    const el = document.getElementById("accommodation-options");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    else navigate("/#accommodation-options");
+  };
+
   return (
-    <header className="fixed left-0 right-0 top-0 z-[99999] isolate w-full font-[Poppins]">
+    <header
+      className={`fixed left-0 right-0 top-0 z-[99999] isolate w-full font-[Poppins] transition-all duration-300 ${
+        scrolled
+          ? "border-b border-slate-200/70 bg-white/95 shadow-md backdrop-blur-md"
+          : "border-b border-white/50 bg-white/70 backdrop-blur-md"
+      }`}
+    >
       <style>{`
         @keyframes flyPlane {
           0% {
@@ -135,11 +194,19 @@ const Navbar = () => {
           filter: drop-shadow(0 0 8px rgba(8, 118, 221, 0.8));
         }
 
+        @keyframes raahiMegaIn {
+          from { opacity: 0; transform: translateY(8px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .raahi-megamenu {
+          animation: raahiMegaIn 0.2s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+        }
         @media (prefers-reduced-motion: reduce) {
           .animate-plane,
           .animate-car,
           .animate-bike,
-          .animate-logo {
+          .animate-logo,
+          .raahi-megamenu {
             animation: none;
           }
         }
@@ -211,60 +278,121 @@ const Navbar = () => {
         </a>
 
         {/* DESKTOP NAVIGATION */}
-        <nav className="hidden items-center gap-1 rounded-full border border-white/40 bg-white/80 px-2 py-1.5 shadow-lg shadow-black/5 backdrop-blur-md lg:flex">
-          <Link
-            to="/"
-            aria-current={isActive("/") ? "page" : undefined}
-            className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm text-[#073b82] transition ${isActive("/") ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
+        <div className="relative hidden lg:block">
+          <nav
+            className="flex items-center gap-1 rounded-full border border-white/40 bg-white/90 px-2 py-1.5 shadow-lg shadow-black/5 backdrop-blur-md"
+            onMouseLeave={handleMenuLeave}
           >
-            <Plane size={16} strokeWidth={2.5} />
-            Home
-          </Link>
+            {NAV_ITEMS.map((link) => {
+              const Icon = link.icon;
+              const active = isActive(link.href);
+              const dropdownOpen =
+                link.hasDropdown && openDropdown === link.dropdownKey;
 
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.href}
-              aria-current={isActive(link.href) ? "page" : undefined}
-              className={`group flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2.5 text-sm text-[#073b82] transition-colors ${isActive(link.href) ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
+              return (
+                <div
+                  key={link.label}
+                  className="relative"
+                  onMouseEnter={() => {
+                    if (link.hasDropdown) handleMenuEnter(link.dropdownKey);
+                    else handleMenuLeave();
+                  }}
+                >
+                  <Link
+                    to={link.href}
+                    onClick={() => setOpenDropdown(null)}
+                    aria-current={active ? "page" : undefined}
+                    aria-expanded={link.hasDropdown ? dropdownOpen : undefined}
+                    className={`group flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-sm text-[#073b82] transition-colors ${
+                      active
+                        ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold shadow-sm"
+                        : dropdownOpen
+                        ? "bg-[#073b82]/8 font-bold text-[#ff5f18]"
+                        : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"
+                    }`}
+                  >
+                    <Icon
+                      size={16}
+                      strokeWidth={2.2}
+                      className={`shrink-0 transition-colors ${
+                        active
+                          ? "text-[#073b82]"
+                          : dropdownOpen
+                          ? "text-[#ff5f18]"
+                          : "text-[#073b82]/80 group-hover:text-orange-500"
+                      }`}
+                    />
+                    <span>{link.label}</span>
+                    {link.hasDropdown && (
+                      <ChevronDown
+                        size={15}
+                        className={`transition-transform duration-200 ${
+                          dropdownOpen ? "rotate-180 text-[#ff5f18]" : ""
+                        }`}
+                      />
+                    )}
+                  </Link>
+                </div>
+              );
+            })}
+          </nav>
+
+          {openDropdown === "destinations" && (
+            <div
+              className="absolute left-1/2 top-full z-[100002] -translate-x-1/2 pt-3"
+              onMouseEnter={() => handleMenuEnter("destinations")}
+              onMouseLeave={handleMenuLeave}
             >
-              {link.label}
+              <DestinationsMegaMenu
+                onSelectDestination={handleSelectDestination}
+                onExploreAll={handleExploreDestinations}
+              />
+            </div>
+          )}
 
-              {link.hasDropdown && (
-                <ChevronDown
-                  size={15}
-                  className="transition-transform duration-200 group-hover:rotate-180"
-                />
-              )}
-            </Link>
-          ))}
-        </nav>
+          {openDropdown === "packages" && (
+            <div
+              className="absolute left-1/2 top-full z-[100002] -translate-x-1/2 pt-3"
+              onMouseEnter={() => handleMenuEnter("packages")}
+              onMouseLeave={handleMenuLeave}
+            >
+              <PackagesMegaMenu
+                onSelectPackage={handleSelectDestination}
+                onExploreAll={handleExplorePackages}
+              />
+            </div>
+          )}
+        </div>
 
         {/* RIGHT ACTIONS */}
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              navigate("/#trip-search");
+            }}
             aria-label="Search"
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/90 text-[#073b82] shadow-md backdrop-blur-sm transition hover:scale-105 hover:bg-white"
           >
             <Search size={19} strokeWidth={2.5} />
           </button>
 
-          <a
-            href="/login"
+          <Link
+            to="/login"
             className="hidden h-10 items-center gap-2 rounded-full border border-white/40 bg-white/90 px-5 text-sm font-bold text-[#073b82] shadow-md backdrop-blur-sm transition hover:scale-105 hover:bg-white sm:flex"
           >
             <UserRound size={17} strokeWidth={2.5} />
             Login
-          </a>
+          </Link>
 
-          <a
-            href="/register"
+          <Link
+            to="/register"
             className="hidden h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#ff922d] to-[#ff5f18] px-5 text-sm font-bold text-white shadow-md shadow-orange-500/25 transition hover:scale-105 hover:brightness-105 md:flex"
           >
             <UserPlus size={17} strokeWidth={2.5} />
             Register
-          </a>
+          </Link>
 
           {/* MOBILE TOGGLE */}
           <button
@@ -293,35 +421,32 @@ const Navbar = () => {
         }`}
       >
         <nav className="flex flex-col gap-1 p-4">
-          {/* HOME */}
-          <Link
-            to="/"
-            onClick={() => setMobileOpen(false)}
-            tabIndex={mobileOpen ? 0 : -1}
-            aria-current={isActive("/") ? "page" : undefined}
-            className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-[#073b82] ${isActive("/") ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
-          >
-            <Plane size={16} strokeWidth={2.5} />
-            Home
-          </Link>
-
           {/* NAV LINKS */}
-          {navLinks.map((link) => (
-            <Link
-              key={link.label}
-              to={link.href}
-              tabIndex={mobileOpen ? 0 : -1}
-              onClick={() => setMobileOpen(false)}
-              aria-current={isActive(link.href) ? "page" : undefined}
-              className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm text-[#073b82] transition ${isActive(link.href) ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
-            >
-              {link.label}
+          {NAV_ITEMS.map((link) => {
+            const Icon = link.icon;
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.label}
+                to={link.href}
+                tabIndex={mobileOpen ? 0 : -1}
+                onClick={() => setMobileOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm text-[#073b82] transition ${
+                  active
+                    ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold"
+                    : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon size={16} strokeWidth={2.2} />
+                  {link.label}
+                </span>
 
-              {link.hasDropdown && (
-                <ChevronDown size={15} />
-              )}
-            </Link>
-          ))}
+                {link.hasDropdown && <ChevronDown size={15} />}
+              </Link>
+            );
+          })}
 
           {/* LOGIN & REGISTER */}
           <div className="mt-2 flex gap-2 border-t border-gray-100 pt-3">

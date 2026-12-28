@@ -11,11 +11,18 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  DestinationsMegaMenu,
+  NAV_ITEMS,
+  PackagesMegaMenu,
+} from "./NavMegaMenus";
 
 const RaahiTripHero = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
+  const closeTimerRef = useRef(null);
   const { pathname, hash } = useLocation();
   const navigate = useNavigate();
 
@@ -27,6 +34,35 @@ const RaahiTripHero = () => {
   };
   const [scrolled, setScrolled] = useState(false);
 
+  const handleMenuEnter = (key) => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setOpenDropdown(key);
+  };
+
+  const handleMenuLeave = () => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setOpenDropdown(null);
+    }, 160);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setOpenDropdown(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
     onScroll();
@@ -36,6 +72,7 @@ const RaahiTripHero = () => {
 
   // Page badalne par top pe jao, ya #section tak scroll karo
   useEffect(() => {
+    setOpenDropdown(null);
     if (hash) {
       document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
     } else {
@@ -43,13 +80,27 @@ const RaahiTripHero = () => {
     }
   }, [pathname, hash]);
 
-  const navLinks = [
-    { label: "Destinations", href: "/#destinations", hasDropdown: true },
-    { label: "Packages", href: "/#accommodation-options", hasDropdown: true },
-    { label: "Hotels", href: "/hotels", hasDropdown: false },
-    { label: "About", href: "/about", hasDropdown: false },
-    { label: "Contact", href: "/contact", hasDropdown: false },
-  ];
+  const handleSelectDestination = (name) => {
+    setOpenDropdown(null);
+    setMobileOpen(false);
+    navigate(`/hotels?destination=${encodeURIComponent(name)}`);
+  };
+
+  const handleExploreDestinations = () => {
+    setOpenDropdown(null);
+    setMobileOpen(false);
+    const el = document.getElementById("destinations");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    else navigate("/#destinations");
+  };
+
+  const handleExplorePackages = () => {
+    setOpenDropdown(null);
+    setMobileOpen(false);
+    const el = document.getElementById("accommodation-options");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    else navigate("/#accommodation-options");
+  };
 
   const scrollToSearch = () => {
     const box = document.getElementById("trip-search");
@@ -99,16 +150,24 @@ const RaahiTripHero = () => {
         .animate-smoke-2 { animation: smokePuff 3.5s ease-out 4.5s infinite; }
         .animate-smoke-3 { animation: smokePuff 4s ease-out 8.5s infinite; }
 
+        @keyframes raahiMegaIn {
+          from { opacity: 0; transform: translateY(8px) scale(0.985); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .raahi-megamenu {
+          animation: raahiMegaIn 0.2s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+        }
         @media (prefers-reduced-motion: reduce) {
           .animate-plane,.animate-car,.animate-bike,.animate-logo,
-          .animate-smoke-1,.animate-smoke-2,.animate-smoke-3 {
+          .animate-smoke-1,.animate-smoke-2,.animate-smoke-3,
+          .raahi-megamenu {
             animation: none;
           }
         }
       `}</style>
 
       {/* ================= HERO SECTION ================= */}
-      <section className="relative h-[580px] w-full overflow-visible sm:h-[540px] md:h-[520px] lg:h-[560px] xl:h-[600px]">
+      <section className="relative min-h-[520px] w-full overflow-visible sm:h-[550px] md:h-[540px] lg:h-[580px] xl:h-[620px]">
         {/* Background Image - Full Cover */}
         <img
           src="/navbanner.jpeg"
@@ -157,28 +216,92 @@ const RaahiTripHero = () => {
             </a>
 
             {/* Desktop Nav */}
-            <nav className="hidden items-center gap-1 rounded-full border border-gray-200 bg-white/80 px-2 py-1.5 shadow-lg backdrop-blur-md lg:flex">
-              <Link
-                to="/"
-                aria-current={isActive("/") ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm text-[#073b82] ${isActive("/") ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
+            <div className="relative hidden lg:block">
+              <nav
+                className="flex items-center gap-1 rounded-full border border-gray-200 bg-white/90 px-2 py-1.5 shadow-lg backdrop-blur-md"
+                onMouseLeave={handleMenuLeave}
               >
-                <Plane size={15} /> Home
-              </Link>
-              {navLinks.map((link) => (
-                <Link
-                  key={link.label}
-                  to={link.href}
-                  aria-current={isActive(link.href) ? "page" : undefined}
-                  className={`group flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm text-[#073b82] transition ${isActive(link.href) ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
+                {NAV_ITEMS.map((link) => {
+                  const Icon = link.icon;
+                  const active = isActive(link.href);
+                  const dropdownOpen =
+                    link.hasDropdown && openDropdown === link.dropdownKey;
+
+                  return (
+                    <div
+                      key={link.label}
+                      className="relative"
+                      onMouseEnter={() => {
+                        if (link.hasDropdown) handleMenuEnter(link.dropdownKey);
+                        else handleMenuLeave();
+                      }}
+                    >
+                      <Link
+                        to={link.href}
+                        onClick={() => setOpenDropdown(null)}
+                        aria-current={active ? "page" : undefined}
+                        aria-expanded={link.hasDropdown ? dropdownOpen : undefined}
+                        className={`group flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm text-[#073b82] transition ${
+                          active
+                            ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold shadow-sm"
+                            : dropdownOpen
+                            ? "bg-[#073b82]/8 font-bold text-[#ff5f18]"
+                            : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"
+                        }`}
+                      >
+                        <Icon
+                          size={15}
+                          strokeWidth={2.2}
+                          className={`shrink-0 transition-colors ${
+                            active
+                              ? "text-[#073b82]"
+                              : dropdownOpen
+                              ? "text-[#ff5f18]"
+                              : "text-[#073b82]/80 group-hover:text-orange-500"
+                          }`}
+                        />
+                        <span>{link.label}</span>
+                        {link.hasDropdown && (
+                          <ChevronDown
+                            size={14}
+                            className={`transition-transform duration-200 ${
+                              dropdownOpen ? "rotate-180 text-[#ff5f18]" : ""
+                            }`}
+                          />
+                        )}
+                      </Link>
+                    </div>
+                  );
+                })}
+              </nav>
+
+              {/* Mega Menu Panels */}
+              {openDropdown === "destinations" && (
+                <div
+                  className="absolute left-1/2 top-full z-[100002] -translate-x-1/2 pt-3"
+                  onMouseEnter={() => handleMenuEnter("destinations")}
+                  onMouseLeave={handleMenuLeave}
                 >
-                  {link.label}
-                  {link.hasDropdown && (
-                    <ChevronDown size={14} className="transition group-hover:rotate-180" />
-                  )}
-                </Link>
-              ))}
-            </nav>
+                  <DestinationsMegaMenu
+                    onSelectDestination={handleSelectDestination}
+                    onExploreAll={handleExploreDestinations}
+                  />
+                </div>
+              )}
+
+              {openDropdown === "packages" && (
+                <div
+                  className="absolute left-1/2 top-full z-[100002] -translate-x-1/2 pt-3"
+                  onMouseEnter={() => handleMenuEnter("packages")}
+                  onMouseLeave={handleMenuLeave}
+                >
+                  <PackagesMegaMenu
+                    onSelectPackage={handleSelectDestination}
+                    onExploreAll={handleExplorePackages}
+                  />
+                </div>
+              )}
+            </div>
 
             {/* Actions */}
             <div className="flex shrink-0 items-center gap-2">
@@ -225,26 +348,29 @@ const RaahiTripHero = () => {
           >
             <div className="mx-3 mt-2 rounded-2xl border border-gray-200 bg-white/95 shadow-xl backdrop-blur-md sm:mx-4">
               <nav className="flex flex-col gap-1 p-3 sm:p-4">
-                <Link
-                  to="/"
-                  onClick={() => setMobileOpen(false)}
-                  aria-current={isActive("/") ? "page" : undefined}
-                  className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-[#073b82] ${isActive("/") ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
-                >
-                  <Plane size={16} /> Home
-                </Link>
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.label}
-                    to={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    aria-current={isActive(link.href) ? "page" : undefined}
-                    className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm text-[#073b82] transition ${isActive(link.href) ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
-                  >
-                    {link.label}
-                    {link.hasDropdown && <ChevronDown size={15} />}
-                  </Link>
-                ))}
+                {NAV_ITEMS.map((link) => {
+                  const Icon = link.icon;
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm text-[#073b82] transition ${
+                        active
+                          ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold"
+                          : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon size={16} strokeWidth={2.2} />
+                        {link.label}
+                      </span>
+                      {link.hasDropdown && <ChevronDown size={15} />}
+                    </Link>
+                  );
+                })}
                 <div className="mt-2 flex flex-col gap-2 border-t border-gray-100 pt-3 sm:flex-row">
                   <a
                     href="/login"
@@ -267,43 +393,45 @@ const RaahiTripHero = () => {
         </header>
 
         {/* ================= HERO CONTENT ================= */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-5 pt-[80px] pb-24 sm:px-6 sm:pt-[90px] sm:pb-28 lg:px-12 lg:pb-32">
-          <div className="max-w-[620px]">
-            <div className="mb-3 flex items-center gap-2 text-[12px] font-bold italic tracking-wider text-[#073b82] sm:text-sm">
-           HARIDWAR KUMBH 2027 <span className="text-orange-500">•</span>  Travel <span className="text-orange-500">•</span> Stay{" "}
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-center px-4 pt-[88px] pb-20 sm:px-6 sm:pt-[100px] sm:pb-28 lg:px-12 lg:pb-32">
+          <div className="max-w-[640px]">
+            <div className="animate-fade-up mb-3 flex flex-wrap items-center gap-1.5 text-[11px] font-bold italic tracking-wider text-[#073b82] sm:gap-2 sm:text-sm">
+              HARIDWAR KUMBH 2027 <span className="text-orange-500">•</span> Travel{" "}
+              <span className="text-orange-500">•</span> Stay{" "}
               <span className="text-orange-500">•</span> Explore
             </div>
 
-            <h1 className="text-[30px] font-extrabold leading-[1.12] tracking-tight text-[#073b82] sm:text-[46px] md:text-[30px] lg:text-[46px]">
-               Find Your Stay in{" "}
-  <span className="text-[#ff5f18]">Haridwar</span>{" "}
-  for Kumbh 2027
+            <h1 className="animate-fade-up delay-100 text-[28px] font-extrabold leading-[1.14] tracking-tight text-[#073b82] sm:text-[42px] md:text-[44px] lg:text-[50px]">
+              Find Your Stay in{" "}
+              <span className="text-[#ff5f18]">Haridwar</span>{" "}
+              for Kumbh 2027
             </h1>
 
-            <p className="mt-4 max-w-[460px] text-[13px] font-semibold leading-relaxed text-[#073b82]/80 sm:text-base lg:text-[17px]">
-           Discover hotels, budget stays, dharamshalas and tents
-for a comfortable Kumbh 2027 journey in Haridwar
-with RaahiTrip.
+            <p className="animate-fade-up delay-200 mt-3.5 max-w-[480px] text-[13px] font-semibold leading-relaxed text-[#073b82]/80 sm:mt-4 sm:text-base lg:text-[17px]">
+              Discover hotels, budget stays, dharamshalas and tents
+              for a comfortable Kumbh 2027 journey in Haridwar
+              with RaahiTrip.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
+            <div className="animate-fade-up delay-300 mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
               <button
                 type="button"
                 onClick={scrollToSearch}
-                className="group flex items-center gap-2 rounded-full bg-[#ff5f18] px-6 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(255,95,24,.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#ff7a3d]"
+                className="btn-shine group flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ff7a2d] to-[#ff5f18] px-5 py-3 text-xs font-bold text-white shadow-[0_8px_22px_rgba(255,95,24,.32)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(255,95,24,.4)] sm:px-6 sm:text-sm"
               >
-                   Explore Accommodation
+                Explore Accommodation
                 <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
               </button>
 
               <button
                 type="button"
-                className="group flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-bold text-[#073b82] transition hover:bg-black/5"
+                onClick={handleExploreDestinations}
+                className="group flex items-center gap-2 rounded-full px-2.5 py-2 text-xs font-bold text-[#073b82] transition hover:bg-white/60 sm:gap-2.5 sm:px-3 sm:text-sm"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#073b82]/20 bg-white transition group-hover:border-[#ff5f18] group-hover:text-[#ff5f18]">
-                  <Play size={15} className="ml-0.5 fill-current" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#073b82]/20 bg-white shadow-sm transition group-hover:scale-105 group-hover:border-[#ff5f18] group-hover:text-[#ff5f18] sm:h-9 sm:w-9">
+                  <Play size={14} className="ml-0.5 fill-current" />
                 </span>
-                   Explore Haridwar
+                Explore Haridwar
               </button>
             </div>
           </div>

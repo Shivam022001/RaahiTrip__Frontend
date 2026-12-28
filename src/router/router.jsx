@@ -1,7 +1,15 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import ProtectedRoute from "../components/ProtectedRoute";
 import Layout from "../layouts/Layout";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
+import CustomerBookings from "../pages/customer/CustomerBookings";
+import CustomerDashboard from "../pages/customer/CustomerDashboard";
+import CustomerOverview from "../pages/customer/CustomerOverview";
+import CustomerPayments from "../pages/customer/CustomerPayments";
+import CustomerProfile from "../pages/customer/CustomerProfile";
+import CustomerSupport from "../pages/customer/CustomerSupport";
+import CustomerWishlist from "../pages/customer/CustomerWishlist";
 import Home from "../pages/Home";
 import HotelSearchResults from "../pages/HotelSearchResults";
 import Login from "../pages/Login";
@@ -13,7 +21,7 @@ import VendorRegister from "../pages/VendorRegister";
 
 const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
-  { path: "/register", element: <Register /> }, // 👈 yahan capital R ko small r kar diya
+  { path: "/register", element: <Register /> },
 
   {
     path: "/",
@@ -26,22 +34,55 @@ const router = createBrowserRouter([
       { path: "/hotel-search", element: <HotelSearchResults /> },
     ],
   },
+
+  // Customer Multi-Page Dashboard (Protected)
   {
-      path: "/vendor/dashboard",
-      element: <VendorDashboard />  
+    path: "/customer",
+    element: (
+      <ProtectedRoute allowedRoles={["customer", "user"]}>
+        <CustomerDashboard />
+      </ProtectedRoute>
+    ),
+    children: [
+      { index: true, element: <Navigate to="dashboard" replace /> },
+      { path: "dashboard", element: <CustomerOverview /> },
+      { path: "bookings", element: <CustomerBookings /> },
+      { path: "wishlist", element: <CustomerWishlist /> },
+      { path: "payments", element: <CustomerPayments /> },
+      { path: "profile", element: <CustomerProfile /> },
+      { path: "support", element: <CustomerSupport /> },
+    ],
+  },
+
+  // Vendor Portal (Protected)
+  {
+    path: "/vendor/register",
+    element: <VendorRegister />,
   },
   {
-      path: "/vendor/register",
-      element: <VendorRegister />
+    path: "/vendor/dashboard",
+    element: (
+      <ProtectedRoute allowedRoles={["vendor", "propertyowner"]}>
+        <VendorDashboard />
+      </ProtectedRoute>
+    ),
   },
   {
-      path: "/vendor/booking",
-      element: <BookingManagement />  
+    path: "/vendor/booking",
+    element: (
+      <ProtectedRoute allowedRoles={["vendor", "propertyowner"]}>
+        <BookingManagement />
+      </ProtectedRoute>
+    ),
   },
-   {
-      path: "/vendor/rommanagement",
-      element: <RoomManagement />  
-  }
+  {
+    path: "/vendor/rommanagement",
+    element: (
+      <ProtectedRoute allowedRoles={["vendor", "propertyowner"]}>
+        <RoomManagement />
+      </ProtectedRoute>
+    ),
+  },
 ]);
 
 export default router;

@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import RevealOnScroll from "../components/RevealOnScroll";
 
 const Contact = () => {
   const [form, setForm] = useState({
@@ -117,7 +118,7 @@ const Contact = () => {
       {/* HERO SECTION */}
 
       <section
-        className="relative flex min-h-[390px] items-center overflow-hidden bg-cover bg-center px-6 pb-28 pt-24 sm:min-h-[440px] lg:px-16"
+        className="relative flex min-h-[340px] items-center overflow-hidden bg-cover bg-center px-4 pb-20 pt-16 sm:min-h-[420px] sm:px-6 sm:pb-28 sm:pt-24 lg:px-16"
         style={{
           backgroundImage:
             "linear-gradient(90deg, rgba(236,247,255,.96) 0%, rgba(236,247,255,.82) 48%, rgba(236,247,255,.25) 100%), url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85')",
@@ -130,12 +131,12 @@ const Contact = () => {
 
           <div className="max-w-[650px]">
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#ff922d]/30 bg-white/75 px-4 py-2 text-[11px] font-extrabold tracking-[2px] text-[#e87919] shadow-sm backdrop-blur">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#ff922d]/30 bg-white/75 px-3.5 py-2 text-[10px] font-extrabold tracking-[1.5px] text-[#e87919] shadow-sm backdrop-blur sm:px-4 sm:text-[11px] sm:tracking-[2px]">
               <span>✦</span>
               RAAHITRIP • WE'RE HERE TO HELP
             </div>
 
-            <h1 className="mt-7 text-4xl font-extrabold leading-tight text-[#073b82] sm:text-5xl lg:text-[62px]">
+            <h1 className="mt-5 text-[32px] font-extrabold leading-tight text-[#073b82] sm:mt-7 sm:text-5xl lg:text-[62px]">
               Let's Connect &
               <br />
               Make Your Journey
@@ -145,22 +146,22 @@ const Contact = () => {
               </span>
             </h1>
 
-            <p className="mt-5 max-w-lg text-sm leading-7 text-[#385b7c] sm:text-base">
+            <p className="mt-4 max-w-lg text-sm leading-7 text-[#385b7c] sm:mt-5 sm:text-base">
               Have a question, need booking assistance or want to
               partner with us? We're always happy to hear from you.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
               <a
                 href="#contact-form"
-                className="rounded-full bg-[#ff7924] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-200 transition hover:-translate-y-1 hover:bg-[#ed6c18]"
+                className="btn-shine rounded-full bg-[#ff7924] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-200 transition hover:-translate-y-1 hover:bg-[#ed6c18] sm:px-7 sm:py-3.5"
               >
                 Contact Our Team →
               </a>
 
               <Link
-                to="/"
-                className="rounded-full border border-[#073b82]/20 bg-white/80 px-7 py-3.5 text-sm font-bold text-[#073b82] transition hover:bg-white"
+                to="/hotels"
+                className="rounded-full border border-[#073b82]/20 bg-white/80 px-6 py-3 text-sm font-bold text-[#073b82] transition hover:bg-white sm:px-7 sm:py-3.5"
               >
                 Explore RaahiTrip
               </Link>
@@ -172,13 +173,13 @@ const Contact = () => {
 
       {/* FLOATING CONTACT FORM */}
 
-      <section className="relative z-10 px-5 pb-20 sm:px-8 lg:px-16">
+      <section className="relative z-10 px-4 pb-14 sm:px-8 sm:pb-20 lg:px-16">
 
-        <div className="mx-auto -mt-16 grid max-w-[1250px] gap-6 lg:grid-cols-[.8fr_1.2fr]">
+        <div className="mx-auto -mt-12 grid max-w-[1250px] gap-5 sm:-mt-16 sm:gap-6 lg:grid-cols-[.8fr_1.2fr]">
 
           {/* LEFT SIDE */}
 
-          <div className="rounded-[24px] bg-white p-7 shadow-[0_12px_45px_rgba(28,74,120,.10)] sm:p-9">
+          <RevealOnScroll variant="left" className="rounded-[22px] bg-white p-5 shadow-[0_12px_45px_rgba(28,74,120,.10)] sm:rounded-[24px] sm:p-8 lg:p-9">
 
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-extrabold tracking-[2px] text-[#ff922d]">
@@ -266,14 +267,16 @@ const Contact = () => {
               </div>
             </div>
 
-          </div>
+          </RevealOnScroll>
 
           {/* RIGHT SIDE FORM */}
 
-          <div
-            id="contact-form"
-            className="rounded-[24px] border border-slate-100 bg-white p-7 shadow-[0_12px_45px_rgba(28,74,120,.10)] sm:p-10"
+          <RevealOnScroll
+            variant="right"
+            delay={100}
+            className="rounded-[22px] border border-slate-100 bg-white p-5 shadow-[0_12px_45px_rgba(28,74,120,.10)] sm:rounded-[24px] sm:p-8 lg:p-10"
           >
+            <div id="contact-form">
 
             <div className="flex items-start justify-between gap-4">
 
@@ -373,7 +376,7 @@ const Contact = () => {
 
               <button
                 type="submit"
-                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#ff7924] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-orange-100 transition hover:-translate-y-1 hover:bg-[#ed6c18]"
+                className="btn-shine group flex w-full items-center justify-center gap-3 rounded-xl bg-[#ff7924] px-7 py-4 text-sm font-bold text-white shadow-lg shadow-orange-100 transition hover:-translate-y-1 hover:bg-[#ed6c18]"
               >
                 Send Message
                 <span className="text-lg transition group-hover:translate-x-1">
@@ -393,7 +396,8 @@ const Contact = () => {
               )}
 
             </form>
-          </div>
+            </div>
+          </RevealOnScroll>
 
         </div>
       </section>
@@ -440,23 +444,22 @@ const Contact = () => {
                 description:
                   "Share your concerns and get help with your RaahiTrip experience.",
               },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="group rounded-2xl border border-[#eaf0f7] bg-white p-7 text-center shadow-sm transition hover:-translate-y-2 hover:shadow-xl"
-              >
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edf6ff] text-2xl font-bold text-[#073b82] transition group-hover:bg-[#ff922d] group-hover:text-white">
-                  {item.icon}
+            ].map((item, i) => (
+              <RevealOnScroll key={item.title} variant="up" delay={i * 100}>
+                <div className="group h-full rounded-2xl border border-[#eaf0f7] bg-white p-6 text-center shadow-sm transition hover:-translate-y-2 hover:shadow-xl sm:p-7">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#edf6ff] text-2xl font-bold text-[#073b82] transition group-hover:scale-105 group-hover:bg-[#ff922d] group-hover:text-white">
+                    {item.icon}
+                  </div>
+
+                  <h3 className="mt-5 text-lg font-extrabold text-[#073b82]">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-7 text-slate-500">
+                    {item.description}
+                  </p>
                 </div>
-
-                <h3 className="mt-5 text-lg font-extrabold text-[#073b82]">
-                  {item.title}
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-slate-500">
-                  {item.description}
-                </p>
-              </div>
+              </RevealOnScroll>
             ))}
 
           </div>
@@ -507,36 +510,37 @@ const Contact = () => {
 
       {/* BOTTOM CTA */}
 
-      <section className="px-6 py-16 lg:px-16">
+      <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-16">
+        <RevealOnScroll variant="zoom">
+          <div className="relative mx-auto max-w-[1250px] overflow-hidden rounded-[24px] bg-[#073b82] px-6 py-10 text-center text-white sm:rounded-[28px] sm:px-12 sm:py-12">
 
-        <div className="relative mx-auto max-w-[1250px] overflow-hidden rounded-[28px] bg-[#073b82] px-7 py-12 text-center text-white sm:px-12">
+            <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full border-[35px] border-white/5" />
+            <div className="absolute -bottom-28 -left-16 h-64 w-64 rounded-full border-[35px] border-white/5" />
 
-          <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full border-[35px] border-white/5" />
-          <div className="absolute -bottom-28 -left-16 h-64 w-64 rounded-full border-[35px] border-white/5" />
+            <div className="relative">
+              <span className="text-xs font-bold tracking-[3px] text-orange-300">
+                YOUR JOURNEY STARTS HERE
+              </span>
 
-          <div className="relative">
-            <span className="text-xs font-bold tracking-[3px] text-orange-300">
-              YOUR JOURNEY STARTS HERE
-            </span>
+              <h2 className="mt-4 text-2xl font-extrabold sm:text-4xl">
+                Ready to Explore with RaahiTrip?
+              </h2>
 
-            <h2 className="mt-4 text-3xl font-extrabold sm:text-4xl">
-              Ready to Explore with RaahiTrip?
-            </h2>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/70">
+                Discover beautiful destinations and find your perfect stay.
+                Your next memorable journey is waiting.
+              </p>
 
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/70">
-              Discover beautiful destinations and find your perfect stay.
-              Your next memorable journey is waiting.
-            </p>
+              <Link
+                to="/hotels"
+                className="btn-shine mt-7 inline-flex items-center gap-3 rounded-full bg-[#ff7924] px-7 py-3.5 text-sm font-bold text-white shadow-lg transition hover:-translate-y-1 hover:bg-[#ed6c18] sm:px-8 sm:py-4"
+              >
+                Explore Hotels →
+              </Link>
+            </div>
 
-            <Link
-              to="/"
-              className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#ff7924] px-8 py-4 text-sm font-bold text-white shadow-lg transition hover:-translate-y-1 hover:bg-[#ed6c18]"
-            >
-              Explore Hotels →
-            </Link>
           </div>
-
-        </div>
+        </RevealOnScroll>
       </section>
 
     </main>

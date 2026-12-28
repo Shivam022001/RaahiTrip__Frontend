@@ -431,7 +431,7 @@ const SearchBar = () => {
   return (
     <section
       id="trip-search"
-  className="relative z-10 -mt-16 w-full scroll-mt-5 bg-transparent pb-8 font-[Poppins] sm:-mt-20 md:-mt-24 lg:-mt-28"
+      className="relative z-10 -mt-10 w-full scroll-mt-24 bg-transparent pb-8 font-[Poppins] sm:-mt-16 md:-mt-20 lg:-mt-24"
     >
       <div className="mx-auto w-full max-w-[1240px] px-3 sm:px-6">
         {/* SEARCH CARD */}
@@ -785,7 +785,7 @@ const SearchBar = () => {
                       <Compass size={15} className="text-orange-500" />
                       Choose your travel experience
                     </p>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                    <div className="grid grid-cols-2 gap-2 min-[520px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                       {travelTypes.map(({ label, icon: Icon }) => (
                         <button
                           type="button"
@@ -887,7 +887,7 @@ const SearchBar = () => {
 
               <button
                 type="submit"
-                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff9500] to-[#ff5a00] px-6 py-3 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(255,94,0,.25)] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:w-auto sm:px-7 sm:py-3 sm:text-sm"
+                className="btn-shine group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ff9500] to-[#ff5a00] px-6 py-3 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(255,94,0,.25)] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:w-auto sm:px-7 sm:py-3 sm:text-sm"
               >
                 <Search size={16} />
                Search Stays
