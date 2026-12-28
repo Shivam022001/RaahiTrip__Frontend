@@ -1,4 +1,3 @@
-
 import {
   Bike,
   Car,
@@ -11,17 +10,26 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 const navLinks = [
-  { label: "Destinations", href: "#destinations", hasDropdown: true },
-  { label: "Packages", href: "#packages", hasDropdown: true },
-  { label: "Hotels", href: "#hotels", hasDropdown: false },
-  { label: "About", href: "about", hasDropdown: false },
+  { label: "Destinations", href: "/#destinations", hasDropdown: true },
+  { label: "Packages", href: "/#accommodation-options", hasDropdown: true },
+  { label: "Hotels", href: "/hotels", hasDropdown: false },
+  { label: "About", href: "/about", hasDropdown: false },
   { label: "Contact", href: "/contact", hasDropdown: false },
 ];
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname, hash } = useLocation();
+
+  const isActive = (href) => {
+    if (href === "/") return pathname === "/" && !hash;
+    if (href.startsWith("/#")) return pathname === "/" && hash === href.slice(1);
+    if (href === "/hotels") return pathname === "/hotels" || pathname === "/hotel-search";
+    return pathname === href;
+  };
 
   return (
     <header className="fixed left-0 right-0 top-0 z-[99999] isolate w-full font-[Poppins]">
@@ -204,19 +212,21 @@ const Navbar = () => {
 
         {/* DESKTOP NAVIGATION */}
         <nav className="hidden items-center gap-1 rounded-full border border-white/40 bg-white/80 px-2 py-1.5 shadow-lg shadow-black/5 backdrop-blur-md lg:flex">
-          <a
-            href="/"
-            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ffca62] to-[#ffad2d] px-5 py-2.5 text-sm font-bold text-[#073b82] shadow-sm transition hover:brightness-105"
+          <Link
+            to="/"
+            aria-current={isActive("/") ? "page" : undefined}
+            className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm text-[#073b82] transition ${isActive("/") ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
           >
             <Plane size={16} strokeWidth={2.5} />
             Home
-          </a>
+          </Link>
 
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.label}
-              href={link.href}
-              className="group flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold text-[#073b82] transition-colors hover:bg-[#073b82]/5 hover:text-orange-500"
+              to={link.href}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className={`group flex items-center gap-1 whitespace-nowrap rounded-full px-4 py-2.5 text-sm text-[#073b82] transition-colors ${isActive(link.href) ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
             >
               {link.label}
 
@@ -226,7 +236,7 @@ const Navbar = () => {
                   className="transition-transform duration-200 group-hover:rotate-180"
                 />
               )}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -284,31 +294,33 @@ const Navbar = () => {
       >
         <nav className="flex flex-col gap-1 p-4">
           {/* HOME */}
-          <a
-            href="/"
+          <Link
+            to="/"
             onClick={() => setMobileOpen(false)}
             tabIndex={mobileOpen ? 0 : -1}
-            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffca62] to-[#ffad2d] px-4 py-3 text-sm font-bold text-[#073b82]"
+            aria-current={isActive("/") ? "page" : undefined}
+            className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-[#073b82] ${isActive("/") ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
           >
             <Plane size={16} strokeWidth={2.5} />
             Home
-          </a>
+          </Link>
 
           {/* NAV LINKS */}
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.label}
-              href={link.href}
+              to={link.href}
               tabIndex={mobileOpen ? 0 : -1}
               onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold text-[#073b82] transition hover:bg-[#073b82]/5 hover:text-orange-500"
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm text-[#073b82] transition ${isActive(link.href) ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
             >
               {link.label}
 
               {link.hasDropdown && (
                 <ChevronDown size={15} />
               )}
-            </a>
+            </Link>
           ))}
 
           {/* LOGIN & REGISTER */}

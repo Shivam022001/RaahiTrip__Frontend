@@ -11,24 +11,50 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const RaahiTripHero = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname, hash } = useLocation();
+  const navigate = useNavigate();
+
+  const isActive = (href) => {
+    if (href === "/") return pathname === "/" && !hash;
+    if (href.startsWith("/#")) return pathname === "/" && hash === href.slice(1);
+    if (href === "/hotels") return pathname === "/hotels" || pathname === "/hotel-search";
+    return pathname === href;
+  };
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Page badalne par top pe jao, ya #section tak scroll karo
+  useEffect(() => {
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
 
   const navLinks = [
-    { label: "Destinations", href: "#destinations", hasDropdown: true },
-    { label: "Packages", href: "#packages", hasDropdown: true },
-    { label: "Hotels", href: "#hotels", hasDropdown: false },
+    { label: "Destinations", href: "/#destinations", hasDropdown: true },
+    { label: "Packages", href: "/#accommodation-options", hasDropdown: true },
+    { label: "Hotels", href: "/hotels", hasDropdown: false },
     { label: "About", href: "/about", hasDropdown: false },
-    { label: "Contact", href: "#contact", hasDropdown: false },
+    { label: "Contact", href: "/contact", hasDropdown: false },
   ];
 
   const scrollToSearch = () => {
-    document.getElementById("trip-search")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+    const box = document.getElementById("trip-search");
+    if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    else navigate("/#trip-search");
     setMobileOpen(false);
   };
 
@@ -95,7 +121,11 @@ const RaahiTripHero = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-white/40 via-transparent to-white/5" />
 
         {/* ================= NAVBAR ================= */}
-<header className="absolute left-0 right-0 top-0 z-[99999] w-full">
+<header
+          className={`fixed left-0 right-0 top-0 z-[99999] w-full transition-all duration-300 ${
+            scrolled ? "bg-white/90 shadow-md backdrop-blur-md" : "bg-transparent"
+          }`}
+        >
           <div className="mx-auto flex h-[70px] w-full max-w-[1600px] items-center justify-between px-4 sm:h-[78px] sm:px-6 lg:h-[88px] lg:px-12">
             {/* Logo */}
             <a href="/" className="group relative flex shrink-0 items-center">
@@ -128,23 +158,25 @@ const RaahiTripHero = () => {
 
             {/* Desktop Nav */}
             <nav className="hidden items-center gap-1 rounded-full border border-gray-200 bg-white/80 px-2 py-1.5 shadow-lg backdrop-blur-md lg:flex">
-              <a
-                href="/"
-                className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#ffca62] to-[#ffad2d] px-4 py-2 text-sm font-bold text-[#073b82] shadow-sm"
+              <Link
+                to="/"
+                aria-current={isActive("/") ? "page" : undefined}
+                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm text-[#073b82] ${isActive("/") ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
               >
                 <Plane size={15} /> Home
-              </a>
+              </Link>
               {navLinks.map((link) => (
-                <a
+                <Link
                   key={link.label}
-                  href={link.href}
-                  className="group flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-[#073b82] transition hover:bg-gray-100"
+                  to={link.href}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  className={`group flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm text-[#073b82] transition ${isActive(link.href) ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
                 >
                   {link.label}
                   {link.hasDropdown && (
                     <ChevronDown size={14} className="transition group-hover:rotate-180" />
                   )}
-                </a>
+                </Link>
               ))}
             </nav>
 
@@ -193,23 +225,25 @@ const RaahiTripHero = () => {
           >
             <div className="mx-3 mt-2 rounded-2xl border border-gray-200 bg-white/95 shadow-xl backdrop-blur-md sm:mx-4">
               <nav className="flex flex-col gap-1 p-3 sm:p-4">
-                <a
-                  href="/"
+                <Link
+                  to="/"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffca62] to-[#ffad2d] px-4 py-3 text-sm font-bold text-[#073b82]"
+                  aria-current={isActive("/") ? "page" : undefined}
+                  className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-[#073b82] ${isActive("/") ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
                 >
                   <Plane size={16} /> Home
-                </a>
+                </Link>
                 {navLinks.map((link) => (
-                  <a
+                  <Link
                     key={link.label}
-                    href={link.href}
+                    to={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-[#073b82] transition hover:bg-gray-100"
+                    aria-current={isActive(link.href) ? "page" : undefined}
+                    className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm text-[#073b82] transition ${isActive(link.href) ? "bg-gradient-to-r from-[#ffca62] to-[#ffad2d] font-bold" : "font-semibold hover:bg-[#073b82]/5 hover:text-orange-500"}`}
                   >
                     {link.label}
                     {link.hasDropdown && <ChevronDown size={15} />}
-                  </a>
+                  </Link>
                 ))}
                 <div className="mt-2 flex flex-col gap-2 border-t border-gray-100 pt-3 sm:flex-row">
                   <a

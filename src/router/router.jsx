@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import Layout from "../layouts/Layout";
 import About from "../pages/About";
+import Contact from "../pages/Contact";
 import Home from "../pages/Home";
 import HotelSearchResults from "../pages/HotelSearchResults";
 import Login from "../pages/Login";
@@ -13,7 +14,6 @@ import VendorRegister from "../pages/VendorRegister";
 const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
   { path: "/register", element: <Register /> }, // 👈 yahan capital R ko small r kar diya
-  { path: "/hotel-search", element: <HotelSearchResults /> },
 
   {
     path: "/",
@@ -21,11 +21,10 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: "/about", element: <About /> },
+      { path: "/contact", element: <Contact /> },
+      { path: "/hotels", element: <HotelSearchResults /> },
+      { path: "/hotel-search", element: <HotelSearchResults /> },
     ],
-  },
-  {
-      path:"/hotels",
-      element: <HotelSearchResults />,
   },
   {
       path: "/vendor/dashboard",
@@ -42,10 +41,6 @@ const router = createBrowserRouter([
    {
       path: "/vendor/rommanagement",
       element: <RoomManagement />  
-  },
-  {
-    path:"/contact",
-    element:<Contact/>
   }
 ]);
 

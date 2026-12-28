@@ -1,4 +1,3 @@
-
 import {
   ArrowUpDown,
   BadgeCheck,
@@ -26,7 +25,6 @@ import {
   X
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import Navbar from "../components/Navbar";
 
 const ACCENT = "#ff5f18";
 
@@ -543,10 +541,6 @@ const closeBooking = () => {
 };
   return (
     <div className="min-h-screen bg-[#f4f7fc] font-[Poppins] text-slate-800">
-
-      {/* YOUR EXISTING NAVBAR */}
-      <Navbar />
-
       {/* SEARCH HERO */}
       <section className="relative overflow-visible bg-[#073b82] pb-9 pt-9 text-white">
         <div
